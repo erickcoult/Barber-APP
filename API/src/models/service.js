@@ -15,12 +15,14 @@ const service = new Schema({
         type: Number,
         required: true
     },
-    commission: {           //em %
+    commission: {           //in %
         type: Number,
-        required: true
+        required: true,
+        min: 0,
+        max: 100
     },
-    duration: {           // em Min
-        type: Number,
+    duration: {           // in Min
+        type: Date,
         required: true
     },
     recurrence: {
@@ -34,10 +36,10 @@ const service = new Schema({
     status: {
     type: String,
     required: true,
-    enum: ['A', 'I', 'D'],    // Active and inactive
+    enum: ['A', 'I', 'D'],    // Active, inactive, Deleted
     default: 'A'
 },
-    createdAt: { // Data  atual 
+    createdAt: { 
         type: Date,
         default: Date.now,
     }
