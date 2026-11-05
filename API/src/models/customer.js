@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
-const client = new Schema({
+const customer = new Schema({
     name: {
         type: String,
         required: [true, 'Name is mandatory'],
@@ -15,7 +15,7 @@ const client = new Schema({
 
     password: {
         type: String,
-        default: null, 
+        default: null,
     },
 
     phone: {
@@ -41,27 +41,32 @@ const client = new Schema({
         enum: ['M', 'F'],
         required: true
     },
+    
+    stripeCustomerId: {
+        type: String,
+        required: true,
+    },
 
     document: {
         type: {
             type: String,
-            enum: ['individual', 'corporation'],
+            enum: ["individual", "corporation"],
             required: true
         }
     },
 
     status: {
-        type: Date,
+        type: String,
         required: true,
         enum: ['A', 'I'],    // Active and inactive
         default: 'A'
     },
 
 
-    createdAt: {             
+    createdAt: {
         type: Date,
         default: Date.now,
     }
 });
 
-module.exports= mongoose.model('Client', client);
+module.exports = mongoose.model('Customer', customer);

@@ -24,6 +24,8 @@ app.use('/salon', require('./src/routes/salon.routes'));
 app.use('/service', require('./src/routes/service.routes'));
 app.use('/time', require('./src/routes/time.routes'));
 app.use('/professional', require('./src/routes/professional.routes'));
+app.use('/customer', require('./src/routes/customer.routes'));
+app.use('/appointment', require('./src/routes/appointment.routes'));
 
 
 // Start server

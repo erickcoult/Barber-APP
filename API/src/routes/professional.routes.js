@@ -5,6 +5,8 @@ const stripe = require("../services/stripe");
 
 const Professional = require("../models/professional");
 const SalonProfessional = require("../models/relationship/salonProfessional");
+const ProfessionalService = require("../models/relationship/professionalService");
+const salonProfessional = require("../models/relationship/salonProfessional");
 
 router.post("/", async (req, res) => {
   const db = mongoose.connection;
@@ -35,7 +37,7 @@ router.post("/", async (req, res) => {
 
         identity: {
           country: "br",
-          entity_type: "individual",
+          entity_type: "company",
         },
 
         configuration: {
@@ -136,6 +138,17 @@ router.post("/", async (req, res) => {
       );
     }
 
+    // Relationship with specialties
+    if (professional.specialties) {
+      await ProfessionalService.insertMany(
+        professional.specialties.map((serviceId) => ({
+          serviceId,
+          professionalId,
+        })),
+        { session }
+      );
+    }
+
     await session.commitTransaction();
     session.endSession();
 
@@ -152,7 +165,6 @@ router.post("/", async (req, res) => {
       professional: newProfessional,
       onboardingUrl,
     });
-
   } catch (err) {
     if (session.inTransaction()) {
       await session.abortTransaction();
@@ -166,6 +178,7 @@ router.post("/", async (req, res) => {
     });
   }
 });
+
 
 // Getting onboarding link
 router.get("/onboarding/:id", async (req, res) => {
@@ -187,6 +200,11 @@ router.get("/onboarding/:id", async (req, res) => {
 
         account_onboarding: {
           configurations: ["recipient", "merchant"],
+
+          collection_options: {
+            fields: "eventually_due",
+          },
+
           refresh_url: "https://example.com/stripe/refresh",
           return_url: "https://example.com/stripe/return",
         },
@@ -197,7 +215,6 @@ router.get("/onboarding/:id", async (req, res) => {
       error: false,
       onboardingUrl: accountLink.url,
     });
-
   } catch (err) {
     return res.json({
       error: true,
@@ -205,5 +222,101 @@ router.get("/onboarding/:id", async (req, res) => {
     });
   }
 });
+
+
+router.put("/:professionalId", async (req, res) => {
+  try {
+    const { link, linkId, specialties } = req.body;
+    const { professionalId } = req.params;
+
+    //Link
+    await SalonProfessional.findByIdAndUpdate(linkId, {status: link});
+
+    //Specialties
+    await ProfessionalService.deleteMany({
+      professionalId,
+    });
+
+    await ProfessionalService.insertMany(
+  specialties.map((serviceId) => ({
+    serviceId,
+    professionalId,
+  }))
+);
+
+    return res.json({
+      error: false,
+    });
+
+    
+  } catch (err) {
+    return res.json({
+      error: true,
+      message: err.message,
+    });
+  }
+});
+
+
+router.delete('/link/:id', async (req, res) =>{
+  try{
+    await salonProfessional.findByIdAndUpdate(req.params.id, {status: 'D'})
+
+    res.json({error: false});
+  }catch(err){
+    res.json({error: true, message: err.message});
+  }
+});
+
+
+router.post('/filter', async(req, res) =>{
+  try{
+
+    const professionals = await Professional.find(req.body.filters);
+    res.json({error: false, professionals })
+
+  }catch(err){
+    res.json({error: true, message: err.message});
+  }
+});
+
+
+router.get('/salon/:salonId', async (req, res) =>{
+  try{
+
+    const {salonId} = req.params;
+    let listProfessional = [];
+
+    const salonProfessional = await SalonProfessional.find({salonId,
+      status: { $ne: 'D'},
+    }).populate({path: 'professionalId', select: '-password -stripeAccountId'}).select('professionalId createdAt status');
+
+    for(let link of salonProfessional){
+      const specialties = await ProfessionalService.find({
+        professionalId: link.professionalId._id
+      });
+
+      listProfessional.push({
+      ...link._doc,
+      specialties,
+    });
+    }
+
+    res.json({
+      error: false,
+      professionals: listProfessional.map((link)=> ({
+        ...link.professionalId._doc,
+        linkId: link._id,
+        link: link.status,
+        specialties: link.specialties,
+        createdAt: link.createdAt,
+      }))
+    })
+    
+  }catch(err){
+    res.json({error: true, message: err.message});
+  }
+})
+
 
 module.exports = router;

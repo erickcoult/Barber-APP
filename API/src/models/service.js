@@ -17,10 +17,12 @@ const service = new Schema({
     },
     commission: {           //in %
         type: Number,
-        required: true
+        required: true,
+        min: 0,
+        max: 100
     },
     duration: {           // in Min
-        type: Number,
+        type: Date,
         required: true
     },
     recurrence: {

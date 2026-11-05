@@ -8,9 +8,9 @@ const appointment = new Schema({
         required: true,
     },
 
-    clientId: {
+    customerId: {
         type: Schema.Types.ObjectId,
-        ref: 'Client',
+        ref: 'Customer',
         required: true,
     },
 

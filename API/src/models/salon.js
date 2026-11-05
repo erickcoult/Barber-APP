@@ -24,6 +24,12 @@ const salon = new Schema({
         number: String,
         country: String,
     },
+
+    stripeAccountId: {
+        type: String,
+        required: true,
+    },
+
     geo: {
         type: {
             type: String,
@@ -31,7 +37,7 @@ const salon = new Schema({
         },
         coordinates: [Number],
     },
-    createdAt: { 
+    createdAt: {
         type: Date,
         default: Date.now,
     }

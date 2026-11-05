@@ -27,4 +27,4 @@ const professionalService = new Schema({
   },
 });
 
-module.exports = mongoose.model("ProfessionalService", professionalService);
+module.exports = mongoose.model("ProfessionalService", professionalService);    

@@ -1,21 +1,21 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
-const salonClient = new Schema({
+const salonCustomer = new Schema({
     salonId: {
-            type: mongoose.Types.ObjectID,
+            type: Schema.Types.ObjectId,
             ref: 'Salon',
             required: true,
         },
     
-    clientId: {
-            type: mongoose.Types.ObjectID,
-            ref: 'Client',
+    customerId: {
+            type: Schema.Types.ObjectId,
+            ref: 'Customer',
             required: true,
         },
     
     status: {
-        type: Date,
+        type: String,
         required: true,
         enum: ['A', 'I'],    // Active and inactive
         default: 'A'
@@ -27,4 +27,4 @@ const salonClient = new Schema({
     }
 });
 
-module.exports= mongoose.model('SalonClient', salonClient);
+module.exports= mongoose.model('SalonCustomer', salonCustomer);
