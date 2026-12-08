@@ -291,14 +291,19 @@ router.get('/salon/:salonId', async (req, res) =>{
       status: { $ne: 'D'},
     }).populate({path: 'professionalId', select: '-password -stripeAccountId'}).select('professionalId createdAt status');
 
+    
+
     for(let link of salonProfessional){
       const specialties = await ProfessionalService.find({
         professionalId: link.professionalId._id
       });
 
+
       listProfessional.push({
       ...link._doc,
-      specialties,
+      specialties: specialties.map(
+        (specialtie) => specialtie.serviceId
+      ),
     });
     }
 

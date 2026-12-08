@@ -11,7 +11,7 @@ import {
   updateCustomer,
   filterCustomers,
   addCustomers,
-  unlinkCustomer
+  unlinkCustomer,
 } from "../../store/modules/customer/actions";
 
 const Customer = () => {
@@ -65,18 +65,24 @@ const Customer = () => {
                   type="email"
                   className="form-control"
                   placeholder="Customer E-mail"
+                  disabled={behavior === "update"}
                   value={customer.email}
                   onChange={(e) => setCustomer("email", e.target.value)}
                 ></input>
 
-                <Button
-                  appearance="primary"
-                  loading={form.filtering}
-                  disabled={form.filtering}
-                  onClick={() => dispatch(filterCustomers())}
-                >
-                  Search
-                </Button>
+                {(behavior === "create") &
+                (
+                  <div className="input-group-append">
+                    <Button
+                      appearance="primary"
+                      loading={form.filtering}
+                      disabled={form.filtering}
+                      onClick={() => dispatch(filterCustomers())}
+                    >
+                      Search
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
 

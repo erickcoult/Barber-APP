@@ -1,5 +1,9 @@
 import { takeLatest, all, call, put, select } from "redux-saga/effects";
-import { updateCustomer, allCustomer as allCustomerAction, resetCustomers } from "./actions";
+import {
+  updateCustomer,
+  allCustomer as allCustomerAction,
+  resetCustomers,
+} from "./actions";
 import types from "./types";
 import api from "../../../services/api";
 import consts from "../../../consts";
@@ -72,17 +76,19 @@ export function* filterCustomers() {
 }
 
 export function* addCustomer() {
-  const { form, customer, components } = yield select((state) => state.customer);
+  const { form, customer, components } = yield select(
+    (state) => state.customer,
+  );
 
   try {
     yield put(updateCustomer({ form: { ...form, saving: true } }));
 
     const { data: res } = yield call(api.post, `/customer`, {
       salonId: consts.salonId,
-      customer
+      customer,
     });
 
-    yield put(updateCustomer({ form: { ...form, saving: false} }));
+    yield put(updateCustomer({ form: { ...form, saving: false } }));
 
     if (res.error) {
       alert(res.message);
@@ -90,9 +96,8 @@ export function* addCustomer() {
     }
 
     yield put(allCustomerAction());
-    yield put(updateCustomer({ components: { ...components, drawer: false } }))
-    yield put(resetCustomers())
-
+    yield put(updateCustomer({ components: { ...components, drawer: false } }));
+    yield put(resetCustomers());
   } catch (err) {
     yield put(updateCustomer({ form: { ...form, saving: false } }));
     alert(err.message);
@@ -100,12 +105,17 @@ export function* addCustomer() {
 }
 
 export function* unlinkCustomer() {
-  const { form, customer, components } = yield select((state) => state.customer);
+  const { form, customer, components } = yield select(
+    (state) => state.customer,
+  );
 
   try {
     yield put(updateCustomer({ form: { ...form, saving: true } }));
 
-    const { data: res } = yield call(api.delete, `/customer/link/${customer.linkId}`, );
+    const { data: res } = yield call(
+      api.delete,
+      `/customer/link/${customer.linkId}`,
+    );
 
     yield put(updateCustomer({ form: { ...form, saving: false } }));
 
@@ -115,9 +125,12 @@ export function* unlinkCustomer() {
     }
 
     yield put(allCustomerAction());
-    yield put(updateCustomer({ components: { ...components, drawer: false, confirmDelete: false  } }))
-    yield put(resetCustomers())
-
+    yield put(
+      updateCustomer({
+        components: { ...components, drawer: false, confirmDelete: false },
+      }),
+    );
+    yield put(resetCustomers());
   } catch (err) {
     yield put(updateCustomer({ form: { ...form, saving: false } }));
     alert(err.message);
@@ -125,7 +138,7 @@ export function* unlinkCustomer() {
 }
 
 export default all([
-  takeLatest(types.ALL_CUSTOMER, allCustomers),
+  takeLatest(types.ALL_CUSTOMERS, allCustomers),
   takeLatest(types.FILTER_CUSTOMERS, filterCustomers),
   takeLatest(types.ADD_CUSTOMER, addCustomer),
   takeLatest(types.UNLINK_CUSTOMER, unlinkCustomer),

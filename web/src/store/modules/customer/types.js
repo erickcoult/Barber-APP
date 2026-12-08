@@ -1,5 +1,5 @@
 const types = {
-    ALL_CUSTOMER: '@customer/ALL',
+    ALL_CUSTOMERS: '@customer/ALL',
     UPDATE_CUSTOMER: '@customer/UPDATE',
     FILTER_CUSTOMERS: '@customer/FILTERS',
     ADD_CUSTOMER: '@customer/ADD',

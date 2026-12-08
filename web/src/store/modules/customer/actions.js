@@ -1,6 +1,6 @@
 import types from './types'
 export function allCustomer () {
-    return {type: types.ALL_CUSTOMER}
+    return {type: types.ALL_CUSTOMERS}
 }
 
 export function updateCustomer(payload) {

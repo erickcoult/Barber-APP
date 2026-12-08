@@ -6,6 +6,7 @@ import Header from "./components/Header";
 import Sidebar from "./components/SideBar";
 import Appointments from "./pages/Appointments";
 import Customer from "./pages/Customer";
+import Professionals from "./pages/Professionals";
 
 const AppRoutes = () => {
   return (
@@ -19,6 +20,7 @@ const AppRoutes = () => {
           <Routes>
             <Route path="/" element={<Appointments />} />
             <Route path="/customer" element={<Customer />} />
+            <Route path="/professionals" element={<Professionals />} />
           </Routes>
         </div>
       </div>
